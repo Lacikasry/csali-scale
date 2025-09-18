@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Üdv, {{ user }}!</h1>
+    <p>Aktuális tömeg (g): <span id="weight">-</span></p>
+    <p>
+      <button onclick="fetchTare()">Tára</button>
+      <button onclick="fetchCalib()">Kalibrálás 500 g-val</button>
+    </p>
+    <script>
+      async function tick() {
+        try {
+          const r = await fetch('/api/weights');
+          const j = await r.json();
+          document.getElementById('weight').innerText = j?.merleg1?.latest ?? '-';
+        } catch(e) {
+          document.getElementById('weight').innerText = 'hiba';
+        }
+      }
+      async function fetchTare() {
+        await fetch('/api/tare', {method:'POST'});
+        tick();
+      }
+      async function fetchCalib() {
+        const known = prompt('Add meg a kalibrációs tömeget grammban:', '500');
+        if (!known) return;
+        await fetch('/api/calibrate?known=' + encodeURIComponent(known), {method:'POST'});
+        tick();
+      }
+      setInterval(tick, 1000);
+      tick();
+    </script>
+</body>
+</html>
+

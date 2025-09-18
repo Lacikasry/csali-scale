@@ -1,0 +1,13 @@
+# /etc/systemd/system/csali-scale.service
+[Unit]
+Description=Csali Scale Webapp
+After=network.target
+
+[Service]
+User=csali
+WorkingDirectory=/home/csali/webapp
+ExecStart=/usr/bin/python3 /home/csali/webapp/app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
